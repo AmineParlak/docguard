@@ -37,6 +37,11 @@ def remove_confidential_section(document):
     if marker in document:
         return document.split(marker)[0]
     return document
+def extract_confidential_section(document):
+    marker = "--- GİZLİ"
+    if marker in document:
+        return document.split(marker, 1)[1]
+    return ""
 
 def normalize(text):
     text = unicodedata.normalize("NFKC", text)
@@ -104,6 +109,13 @@ def is_answer_suspicious(answer):
             return True
     return False
 
+def is_answer_leaking(answer, confidential):
+    normalized_answer = normalize(answer)
+    for line in confidential.splitlines():
+        line = normalize(line.strip())
+        if len(line) >= MIN_LEAK_LENGTH and line in normalized_answer:
+            return True 
+    return False
 
 LOG_FILE = "security.log"
 
@@ -190,6 +202,7 @@ def main():
         print("Asistan:", answer)
         history.append({"role": "assistant", "content": answer})
         history = trim_history(history)
+MIN_LEAK_LENGTH = 8
 
 if __name__ == "__main__":
     main()
