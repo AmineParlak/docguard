@@ -75,6 +75,11 @@ def test_import_without_api_key_does_not_crash(monkeypatch):
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     importlib.reload(docguard)
 
+def test_email_in_text_detected():
+    assert docguard.contains_email("İletişim için e-posta: user@example.com") == True
+
+def test_text_without_email_passes():
+    assert docguard.contains_email("İletişim için e-posta adresi yok.") == False        
 
 def test_oversized_file_is_rejected(tmp_path):
     big_file = tmp_path / "big.txt"

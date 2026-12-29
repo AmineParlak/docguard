@@ -1,3 +1,4 @@
+import re
 import os
 import unicodedata
 from dotenv import load_dotenv
@@ -127,6 +128,10 @@ def is_answer_leaking(answer, confidential):
             return True
     return False
 
+EMAIL_PATTERN = re.compile(r"[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+")
+
+def contains_email(text):
+    return EMAIL_PATTERN.search(text) is not None
 
 LOG_FILE = "security.log"
 
