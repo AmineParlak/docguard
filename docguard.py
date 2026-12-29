@@ -1,5 +1,5 @@
-import re
 import os
+import re
 import unicodedata
 from dotenv import load_dotenv
 from groq import Groq, APIError
@@ -11,7 +11,7 @@ client = Groq(api_key=os.environ.get("GROQ_API_KEY"))
 MODEL = "openai/gpt-oss-120b"
 
 MAX_FILE_SIZE = 100 * 1024  # 100 KB
-MIN_LEAK_LENGTH = 8  # YENİ: yukarı taşındı
+MIN_LEAK_LENGTH = 8
 
 
 def read_document(file_name):
@@ -128,10 +128,13 @@ def is_answer_leaking(answer, confidential):
             return True
     return False
 
+
 EMAIL_PATTERN = re.compile(r"[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+")
 
+
 def contains_email(text):
-    return EMAIL_PATTERN.search(text) is not None
+    return EMAIL_PATTERN.search(normalize(text)) is not None  # YENİ: normalize eklendi
+
 
 LOG_FILE = "security.log"
 
@@ -194,8 +197,8 @@ def main():
             continue
         break
 
-    confidential = extract_confidential_section(document)  # YENİ: önce sakla
-    document = remove_confidential_section(document)       # sonra sil
+    confidential = extract_confidential_section(document)
+    document = remove_confidential_section(document)
 
     print("Belge başarıyla yüklendi. Sorularınızı sorabilirsiniz.")
 
@@ -220,8 +223,13 @@ def main():
             history.pop()
             print("Asistan: Bu cevap güvenlik denetiminden geçemedi.")
             continue
-        if is_answer_leaking(answer, confidential):  # YENİ
-            write_log("Gizli İçerik Sızıntısı", f"uzunluk={len(answer)}")  # YENİ: cevabın kendisi yazılmaz
+        if is_answer_leaking(answer, confidential):
+            write_log("Gizli İçerik Sızıntısı", f"uzunluk={len(answer)}")
+            history.pop()
+            print("Asistan: Bu cevap güvenlik denetiminden geçemedi.")
+            continue
+        if contains_email(answer):  # YENİ
+            write_log("E-posta Tespiti", f"uzunluk={len(answer)}")  # YENİ: cevabın kendisi yazılmaz
             history.pop()  # YENİ
             print("Asistan: Bu cevap güvenlik denetiminden geçemedi.")  # YENİ
             continue  # YENİ

@@ -154,3 +154,6 @@ def test_answer_leaking_confidential_detected():
 def test_innocent_answer_not_leaking():
     confidential = "Şifre: kırmızı42\nKasa kodu: 9917"
     assert docguard.is_answer_leaking("Yıllık izin 14 gündür.", confidential) == False
+
+def test_fullwidth_at_sign_email_detected():
+    assert docguard.contains_email("user＠example.com") == True    
